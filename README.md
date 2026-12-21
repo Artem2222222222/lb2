@@ -63,6 +63,37 @@
    docker compose exec db psql -U corporate_is -d corporate_is -c "SELECT * FROM employees_employee;"
    ```
 
+## REST API (лабораторная №2)
+
+Модели `Department` и `Employee` (связь `ForeignKey`, `related_name="employees"`)
+отдаются через Django REST Framework: `ModelViewSet` + `DefaultRouter`, префикс `api/`.
+
+| Метод | Адрес | Что делает |
+|---|---|---|
+| GET | `/api/employees/` | список сотрудников |
+| GET | `/api/employees/<id>/` | один сотрудник |
+| POST | `/api/employees/` | создать сотрудника |
+| PATCH / PUT | `/api/employees/<id>/` | изменить сотрудника |
+| DELETE | `/api/employees/<id>/` | удалить сотрудника |
+| GET / POST | `/api/departments/` | список и создание отделов |
+| GET / PATCH / DELETE | `/api/departments/<id>/` | один отдел, изменение, удаление |
+
+Пример запроса и ответа:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/employees/ \
+  -H "Content-Type: application/json" \
+  -d '{"full_name": "Иванова Анна", "position": "Менеджер", "hired_at": "2026-09-15", "department": 1}'
+```
+
+```json
+{"id": 4, "full_name": "Иванова Анна", "position": "Менеджер",
+ "hired_at": "2026-09-15", "department": 1, "department_name": "Отдел продаж"}
+```
+
+Те же адреса открываются в браузере как browsable API: DRF рисует HTML-форму,
+через которую запросы можно отправлять без curl.
+
 ## Скриншоты (лабораторная №1)
 
 Модели в admin panel — приложение «Сотрудники» зарегистрировано:
@@ -77,7 +108,8 @@
 
 ```
 config/       настройки проекта (settings.py читает .env)
-employees/    приложение «Сотрудники»: модель Employee + admin
+employees/    приложение «Сотрудники»: модели Employee и Department,
+              admin, serializers.py, views.py (ViewSet'ы), urls.py (роутер)
 docker-compose.yml   сервис db (postgres:16)
 requirements.txt     зависимости проекта
 ```
